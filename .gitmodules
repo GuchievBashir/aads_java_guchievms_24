@@ -1,0 +1,3 @@
+[submodule "testing_repo_aads_java"]
+	url = https://mipt-hsse.gitlab.yandexcloud.net/KulArt/testing_repo_aads_java.git
+	path = testing_repo
