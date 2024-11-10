@@ -3,7 +3,8 @@ import java.util.Scanner;
 public class Main {
   public static void main(String[] args) {
     Scanner input = new Scanner(System.in);
-    int n = input.nextInt(), q;
+    int n = input.nextInt();
+    int q;
     int[][] inter = new int[n][3];
     for (int i = 0; i < n; i++) {
       inter[i][0] = input.nextInt();
@@ -14,6 +15,16 @@ public class Main {
     dist[0] = 0;
     long speed = inter[0][2];
     int indsp = 0;
+    findDistance(inter, dist, speed);
+    q = input.nextInt();
+    for (int i = 0; i < q; i++) {
+      long number = input.nextLong();
+      System.out.println(binarySearch(dist, number));
+    }
+  }
+
+  private static void findDistance(int[][] inter, long[] dist, long speed) {
+    int indsp = 0;
     for (int i = 1; i < inter[n - 1][1] + 1; i++) {
       dist[i] = dist[i - 1] + speed;
       if (i == inter[indsp][1]) {
@@ -23,14 +34,9 @@ public class Main {
         speed += inter[indsp][2];
       }
     }
-    q = input.nextInt();
-    for (int i = 0; i < q; i++) {
-      long number = input.nextLong();
-      System.out.println(binsrch(dist, number));
-    }
   }
 
-  public static int binsrch(long[] arr, long key) {
+  private static int binarySearch(long[] arr, long key) {
     int low = -1;
     int high = arr.length;
     while (low + 1 < high) {
