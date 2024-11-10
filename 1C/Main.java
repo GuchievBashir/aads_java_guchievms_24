@@ -15,7 +15,7 @@ public class Main {
     dist[0] = 0;
     long speed = inter[0][2];
     int indsp = 0;
-    findDistance(inter, dist, speed);
+    findDistance(inter, dist, speed, n);
     q = input.nextInt();
     for (int i = 0; i < q; i++) {
       long number = input.nextLong();
@@ -23,7 +23,7 @@ public class Main {
     }
   }
 
-  private static void findDistance(int[][] inter, long[] dist, long speed) {
+  private static void findDistance(int[][] inter, long[] dist, long speed, int n) {
     int indsp = 0;
     for (int i = 1; i < inter[n - 1][1] + 1; i++) {
       dist[i] = dist[i - 1] + speed;
