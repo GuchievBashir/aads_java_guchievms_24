@@ -3,21 +3,21 @@ import java.util.Scanner;
 public class Main {
   public static void main(String[] args) {
     Scanner input = new Scanner(System.in);
-    int n = input.nextInt();
-    int q;
-    int[][] inter = new int[n][3];
-    for (int i = 0; i < n; i++) {
+    int numberOfIntervals = input.nextInt();
+    int numberOfQueries;
+    int[][] inter = new int[numberOfIntervals][3];
+    for (int i = 0; i < numberOfIntervals; i++) {
       inter[i][0] = input.nextInt();
       inter[i][1] = input.nextInt();
       inter[i][2] = input.nextInt();
     }
-    long[] dist = new long[inter[n - 1][1] + 1];
+    long[] dist = new long[inter[numberOfIntervals - 1][1] + 1];
     dist[0] = 0;
     long speed = inter[0][2];
     int indsp = 0;
-    findDistance(inter, dist, speed, n);
-    q = input.nextInt();
-    for (int i = 0; i < q; i++) {
+    findDistance(inter, dist, speed, numberOfIntervals);
+    numberOfQueries = input.nextInt();
+    for (int i = 0; i < numberOfQueries; i++) {
       long number = input.nextLong();
       System.out.println(binarySearch(dist, number));
     }
