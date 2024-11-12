@@ -1,101 +1,115 @@
 import java.util.Scanner;
 
-public class Main {
-  static Scanner in = new Scanner(System.in);
+public class SparceTable {
+  private static Scanner in = new Scanner(System.in);
 
   public static void main(String[] args) {
-    int n = in.nextInt();
-    int[] arr = new int[n];
-    for (int i = 0; i < n; i++) {
+    int sizeArray = in.nextInt();
+    int[] arr = new int[sizeArray];
+    for (int i = 0; i < sizeArray; i++) {
       arr[i] = in.nextInt();
     }
-    int m = in.nextInt();
-    if (m > 0) {
-      int l = 0;
-      int r = 0;
-      Queue queue = new Queue();
-      queue.add(arr[0]);
-      for (int i = 0; i < m; i++) {
+    int numberOfMovement = in.nextInt();
+    if (numberOfMovement > 0) {
+      int left = 0;
+      int right = 0;
+      QueueWithMaximum<Integer> queueWithMaximum = new QueueWithMaximum<>();
+      queueWithMaximum.add(arr[0]);
+      for (int i = 0; i < numberOfMovement; i++) {
         String s = in.next();
         if (s.equals("R")) {
-          r++;
-          queue.add(arr[r]);
+          right++;
+          queueWithMaximum.add(arr[right]);
         } else {
-          l++;
-          queue.remove();
+          left++;
+          queueWithMaximum.remove();
         }
-        System.out.print(queue.max() + " ");
+        System.out.print(queueWithMaximum.max() + " ");
       }
     }
   }
 }
 
-class Stack {
+class StackWithMaximum<T extends Comparable<T>> {
   private int top;
-  private int[][] elstack;
-  final int inf = (int) -(10e9 + 1);
+  private Object[] elementsInStack;
+  private static final int INITIAL_CAPACITY = 10;
 
-  public Stack() {
+  public StackWithMaximum() {
     top = -1;
-    elstack = new int[10][2];
+    elementsInStack = new Object[INITIAL_CAPACITY];
   }
 
-  public void Realloc() {
-    int[][] temp = new int[(elstack.length * 3) / 2][2];
-    for (int i = 0; i < elstack.length; i++) {
-      temp[i][0] = elstack[i][0];
-      temp[i][1] = elstack[i][1];
-    }
-    elstack = temp;
+  private void realloc() {
+    Object[] temp = new Object[(elementsInStack.length * 3) / 2];
+    System.arraycopy(elementsInStack, 0, temp, 0, elementsInStack.length);
+    elementsInStack = temp;
   }
 
-  public void push(int data) {
-    if (top == elstack.length - 1) {
-      Realloc();
+  public void push(T data) {
+    if (top == elementsInStack.length - 1) {
+      realloc();
     }
-    int index = top + 1;
-    elstack[index][0] = data;
-    elstack[index][1] = Math.max(this.getMax_top(), data);
+    T max = data;
+    if (top >= 0) {
+      T currentMax = getMax_top();
+      if (currentMax.compareTo(max) > 0) {
+        max = currentMax;
+      }
+    }
     top++;
+    elementsInStack[top] = new Entry<>(data, max);
   }
 
   public void pop() {
     if (this.isEmpty()) {
-      throw new ArrayIndexOutOfBoundsException("Stack is empty");
+      throw new IllegalStateException("Stack is empty");
     } else {
       top--;
     }
   }
 
-  public int peek() {
+  public T peek() {
     if (this.isEmpty()) {
-      throw new ArrayIndexOutOfBoundsException("Stack is empty");
+      throw new IllegalStateException("Stack is empty");
     }
-    return elstack[top][0];
+    Entry<T> entry = (Entry<T>) elementsInStack[top];
+    return entry.data;
   }
 
   public boolean isEmpty() {
     return top == -1;
   }
 
-  public int getMax_top() {
+  public T getMax_top() {
     if (isEmpty()) {
-      return inf;
+      return null;
     }
-    return elstack[top][1];
+    Entry<T> entry = (Entry<T>) elementsInStack[top];
+    return entry.max;
+  }
+
+  private static class Entry<T> {
+    T data;
+    T max;
+
+    Entry(T data, T max) {
+      this.data = data;
+      this.max = max;
+    }
   }
 }
 
-class Queue {
-  private Stack left;
-  private Stack right;
+class QueueWithMaximum<T extends Comparable<T>> {
+  private StackWithMaximum<T> left;
+  private StackWithMaximum<T> right;
 
-  public Queue() {
-    left = new Stack();
-    right = new Stack();
+  public QueueWithMaximum() {
+    left = new StackWithMaximum<>();
+    right = new StackWithMaximum<>();
   }
 
-  public void add(int data) {
+  public void add(T data) {
     right.push(data);
   }
 
@@ -106,26 +120,35 @@ class Queue {
         right.pop();
       }
     }
+    if (left.isEmpty()) {
+      throw new IllegalStateException("Queue is empty");
+    }
     left.pop();
   }
 
-  public int first() {
+  public T first() {
     if (left.isEmpty()) {
       while (!right.isEmpty()) {
         left.push(right.peek());
         right.pop();
       }
+    }
+    if (left.isEmpty()) {
+      throw new IllegalStateException("Queue is empty");
     }
     return left.peek();
   }
 
-  public int max() {
-    if (left.isEmpty()) {
-      while (!right.isEmpty()) {
-        left.push(right.peek());
-        right.pop();
-      }
+  public T max() {
+    if (left.isEmpty() && right.isEmpty()) {
+      throw new IllegalStateException("Queue is empty");
     }
-    return Math.max(right.getMax_top(), left.getMax_top());
+    T leftMax = left.getMax_top();
+    T rightMax = right.getMax_top();
+    if (leftMax == null) return rightMax;
+    if (rightMax == null) return leftMax;
+    return leftMax.compareTo(rightMax) > 0 ? leftMax : rightMax;
   }
 }
+
+
