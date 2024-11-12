@@ -2,16 +2,16 @@ import java.util.ArrayDeque;
 import java.util.Scanner;
 
 public class Main {
-  public static Scanner in = new Scanner(System.in);
+  private static Scanner in = new Scanner(System.in);
 
   public static void main(String[] args) {
-    int n = in.nextInt();
-    long[] arr = new long[n];
-    for (int i = 0; i < n; i++) {
+    int countOfNumbers = in.nextInt();
+    long[] arr = new long[countOfNumbers];
+    for (int i = 0; i < countOfNumbers; i++) {
       arr[i] = in.nextLong();
     }
 
-    RadixSort.radix_sort(arr);
+    RadixSort.radixSort(arr);
 
     for (int i = 0; i < arr.length; i++) {
       System.out.println(arr[i]);
@@ -21,25 +21,26 @@ public class Main {
 
 class RadixSort {
 
-  public static void radix_sort(long[] arr) {
-    ArrayDeque<Long>[] q = new ArrayDeque[1024];
-    for (int i = 0; i < q.length; i++) {
-      q[i] = new ArrayDeque<>();
+  public static void radixSort(long[] array) {
+    ArrayDeque<Long>[] buckets = new ArrayDeque[1024];
+    for (int bucketIndex = 0; bucketIndex < buckets.length; bucketIndex++) {
+      buckets[bucketIndex] = new ArrayDeque<>();
     }
 
-    for (int k = 0; k < 8; k++) {
-      for (int i = 0; i < arr.length; i++) {
-        int b = (int) ((arr[i] >> (8 * k)) & 1023);
-        q[b].addLast(arr[i]);
+    for (int bytePosition = 0; bytePosition < 8; bytePosition++) {
+      for (int arrayIndex = 0; arrayIndex < array.length; arrayIndex++) {
+        int bucketNumber = (int) ((array[arrayIndex] >> (8 * bytePosition)) & 1023);
+        buckets[bucketNumber].addLast(array[arrayIndex]);
       }
 
-      int j = 0;
-      for (ArrayDeque<Long> qi : q) {
-        while (!qi.isEmpty()) {
-          arr[j] = qi.removeFirst();
-          ++j;
+      int arrayPosition = 0;
+      for (ArrayDeque<Long> bucket : buckets) {
+        while (!bucket.isEmpty()) {
+          array[arrayPosition] = bucket.removeFirst();
+          ++arrayPosition;
         }
       }
     }
   }
 }
+
