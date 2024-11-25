@@ -1,10 +1,10 @@
 import java.util.Scanner;
 
 public class Main {
-  static Scanner in = new Scanner(System.in);
-  static final int Max_Border = (int) Math.pow(10, 9);
+  private static Scanner in = new Scanner(System.in);
+  private static final int Max_Border = (int) Math.pow(10, 9);
 
-  public static int sumMod(int number1, int number2) {
+  private static int sumMod(int number1, int number2) {
     if (number2 < 0) {
       return (number1 % Max_Border + ((number2 % Max_Border) + Max_Border)) % Max_Border;
     }
@@ -12,22 +12,22 @@ public class Main {
   }
 
   public static void main(String[] args) {
-    int n = in.nextInt();
-    String[] funcs = new String[n];
-    int[] keys = new int[n];
+    int numberOfQueries = in.nextInt();
+    String[] queries = new String[numberOfQueries];
+    int[] valuesForQueries = new int[numberOfQueries];
     TreeFind treeFind = new TreeFind();
-    for (int i = 0; i < n; i++) {
-      funcs[i] = in.next();
-      keys[i] = in.nextInt();
+    for (int i = 0; i < numberOfQueries; i++) {
+      queries[i] = in.next();
+      valuesForQueries[i] = in.nextInt();
     }
-    treeFind.insert(keys[0]);
-    for (int i = 1; i < n; i++) {
-      if (funcs[i].equals("+") && funcs[i - 1].equals("+")) {
-        treeFind.insert(keys[i]);
-      } else if (funcs[i].equals("+")) {
-        treeFind.insert(sumMod(keys[i], treeFind.next(keys[i - 1])));
+    treeFind.insert(valuesForQueries[0]);
+    for (int i = 1; i < numberOfQueries; i++) {
+      if (queries[i].equals("+") && queries[i - 1].equals("+")) {
+        treeFind.insert(valuesForQueries[i]);
+      } else if (queries[i].equals("+")) {
+        treeFind.insert(sumMod(valuesForQueries[i], treeFind.next(valuesForQueries[i - 1])));
       } else {
-        System.out.println(treeFind.next(keys[i]));
+        System.out.println(treeFind.next(valuesForQueries[i]));
       }
     }
   }
@@ -77,7 +77,6 @@ class TreeFind {
     }
     return balance(node);
   }
-
 
   public Node find(int key, Node node) {
     if (node == null) {
