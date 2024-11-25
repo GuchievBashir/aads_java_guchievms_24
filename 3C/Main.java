@@ -1,22 +1,24 @@
 import java.util.*;
 
 public class Main {
-  static class Node {
-    String key;
-    String value;
-    Node leftChild, rightChild, parentNode;
+  private static class Node<K extends Comparable<K>, V> {
+    private K key;
+    private V value;
+    private Node<K, V> leftChild;
+    private Node<K, V> rightChild;
+    private Node<K, V> parentNode;
 
-    Node(String key, String value) {
+    Node(K key, V value) {
       this.key = key;
       this.value = value;
     }
   }
 
-  static class SplayTree {
-    private Node root;
+  private static class SplayTree<K extends Comparable<K>, V> {
+    private Node<K, V> root;
 
-    private void rightRotate(Node currentNode) {
-      Node leftChild = currentNode.leftChild;
+    private void rightRotate(Node<K, V> currentNode) {
+      Node<K, V> leftChild = currentNode.leftChild;
       currentNode.leftChild = leftChild.rightChild;
       if (leftChild.rightChild != null) {
         leftChild.rightChild.parentNode = currentNode;
@@ -33,8 +35,8 @@ public class Main {
       currentNode.parentNode = leftChild;
     }
 
-    private void leftRotate(Node currentNode) {
-      Node rightChild = currentNode.rightChild;
+    private void leftRotate(Node<K, V> currentNode) {
+      Node<K, V> rightChild = currentNode.rightChild;
       currentNode.rightChild = rightChild.leftChild;
       if (rightChild.leftChild != null) {
         rightChild.leftChild.parentNode = currentNode;
@@ -51,7 +53,7 @@ public class Main {
       currentNode.parentNode = rightChild;
     }
 
-    private void splay(Node currentNode) {
+    private void splay(Node<K, V> currentNode) {
       while (currentNode.parentNode != null) {
         if (currentNode.parentNode.parentNode == null) {
           if (currentNode.parentNode.leftChild == currentNode) {
@@ -78,9 +80,9 @@ public class Main {
       }
     }
 
-    public void insert(String key, String value) {
-      Node currentNode = root;
-      Node parentNode = null;
+    public void insert(K key, V value) {
+      Node<K, V> currentNode = root;
+      Node<K, V> parentNode = null;
       while (currentNode != null) {
         parentNode = currentNode;
         if (key.compareTo(currentNode.key) < 0) {
@@ -89,7 +91,7 @@ public class Main {
           currentNode = currentNode.rightChild;
         }
       }
-      Node newNode = new Node(key, value);
+      Node<K, V> newNode = new Node<>(key, value);
       newNode.parentNode = parentNode;
 
       if (parentNode == null) {
@@ -102,8 +104,8 @@ public class Main {
       splay(newNode);
     }
 
-    public String search(String key) {
-      Node currentNode = root;
+    public V search(K key) {
+      Node<K, V> currentNode = root;
       while (currentNode != null) {
         if (key.compareTo(currentNode.key) < 0) {
           currentNode = currentNode.leftChild;
@@ -120,8 +122,8 @@ public class Main {
 
   public static void main(String[] args) {
     Scanner scanner = new Scanner(System.in);
-    SplayTree driverToCarMap = new SplayTree();
-    SplayTree carToDriverMap = new SplayTree();
+    SplayTree<String, String> driverToCarMap = new SplayTree<>();
+    SplayTree<String, String> carToDriverMap = new SplayTree<>();
 
     int numberOfParticipants = scanner.nextInt();
     scanner.nextLine();
