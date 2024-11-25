@@ -1,20 +1,24 @@
 import java.util.Scanner;
 
 public class Main {
-  public static Scanner in = new Scanner(System.in);
+  private static Scanner in = new Scanner(System.in);
 
   public static void main(String[] args) {
-    int n = in.nextInt();
-    int k = in.nextInt();
-    int[] arr = new int[n];
+    int countOfNumbers = in.nextInt();
+    int numberOfOrderStatistic = in.nextInt();
+    int[] arr = new int[countOfNumbers];
     for (int i = 0; i < 2; i++) {
       arr[i] = in.nextInt();
     }
-    for (int i = 2; i < n; i++) {
+    generateSequence(arr, countOfNumbers);
+
+    System.out.print(QuickSortWithKStatistic.findKthOrderStatistic(arr, numberOfOrderStatistic - 1));
+  }
+
+  private static void generateSequence(int[] arr, int countOfNumbers) {
+    for (int i = 2; i < countOfNumbers; i++) {
       arr[i] = (arr[i - 1] * 123 + arr[i - 2] * 45) % ((int) (Math.pow(10, 7)) + 4321);
     }
-
-    System.out.print(QuickSortWithKStatistic.findKthOrderStatistic(arr, k - 1));
   }
 }
 
