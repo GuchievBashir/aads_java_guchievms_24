@@ -1,46 +1,51 @@
 import java.util.Scanner;
 
 public class Main {
-    private static final Scanner IN = new Scanner(System.in);
-    private static final int MAX_BORDER = 1000000000;
+    private static final int MAX_BORDER = 1_000_000_000;
 
     private static int sumMod(int number1, int number2) {
         if (number2 < 0) {
-            return (number1 % MAX_BORDER + ((number2 % MAX_BORDER) + MAX_BORDER)) % MAX_BORDER;
+            return (mod(number1) + mod(number2)) % MAX_BORDER;
         }
-        return (number1 % MAX_BORDER + number2 % MAX_BORDER) % MAX_BORDER;
+        return (mod(number1) + mod(number2)) % MAX_BORDER;
+    }
+
+    private static int mod(int number) {
+        return ((number % MAX_BORDER) + MAX_BORDER) % MAX_BORDER;
     }
 
     public static void main(String[] args) {
-        int numberOfQueries = IN.nextInt();
-        String[] queries = new String[numberOfQueries];
-        int[] valuesForQueries = new int[numberOfQueries];
+        try (Scanner in = new Scanner(System.in)) {
+            int numberOfQueries = in.nextInt();
+            String[] queries = new String[numberOfQueries];
+            int[] valuesForQueries = new int[numberOfQueries];
 
-        TreeFind<Integer> treeFind = new TreeFind<>();
-        for (int i = 0; i < numberOfQueries; i++) {
-            queries[i] = IN.next();
-            valuesForQueries[i] = IN.nextInt();
-        }
+            AVLTree<Integer> avlTree = new AVLTree<>();
+            for (int i = 0; i < numberOfQueries; i++) {
+                queries[i] = in.next();
+                valuesForQueries[i] = in.nextInt();
+            }
 
-        if (numberOfQueries > 0) {
-            treeFind.insert(valuesForQueries[0]);
-        }
+            if (numberOfQueries > 0) {
+                avlTree.insert(valuesForQueries[0]);
+            }
 
-        for (int i = 1; i < numberOfQueries; i++) {
-            if ("+".equals(queries[i]) && "+".equals(queries[i - 1])) {
-                treeFind.insert(valuesForQueries[i]);
-            } else if ("+".equals(queries[i])) {
-                Integer nextValue = treeFind.next(valuesForQueries[i - 1]);
-                treeFind.insert(nextValue != null ? sumMod(valuesForQueries[i], nextValue) : valuesForQueries[i]);
-            } else {
-                Integer nextValue = treeFind.next(valuesForQueries[i]);
-                System.out.println(nextValue != null ? nextValue : -1);
+            for (int i = 1; i < numberOfQueries; i++) {
+                if ("+".equals(queries[i]) && "+".equals(queries[i - 1])) {
+                    avlTree.insert(valuesForQueries[i]);
+                } else if ("+".equals(queries[i])) {
+                    Integer nextValue = avlTree.next(valuesForQueries[i - 1]);
+                    avlTree.insert(nextValue != null ? sumMod(valuesForQueries[i], nextValue) : valuesForQueries[i]);
+                } else {
+                    Integer nextValue = avlTree.next(valuesForQueries[i]);
+                    System.out.println(nextValue != null ? nextValue : -1);
+                }
             }
         }
     }
 }
 
-class TreeFind<T extends Comparable<T>> {
+class AVLTree<T extends Comparable<T>> {
     private class Node {
         private T key;
         private Node left;
@@ -118,14 +123,25 @@ class TreeFind<T extends Comparable<T>> {
         return temp;
     }
 
-    private Node bigLRotate(Node node) {
-        node.right = rotateRight(node.right);
-        return rotateLeft(node);
-    }
+    private Node balance(Node node) {
+        fixHeight(node);
+        int balanceFactor = getBalanceFactor(node);
 
-    private Node bigRRotate(Node node) {
-        node.left = rotateLeft(node.left);
-        return rotateRight(node);
+        if (balanceFactor == 2) {
+            if (getBalanceFactor(node.left) < 0) {
+                node.left = rotateLeft(node.left);
+            }
+            return rotateRight(node);
+        }
+
+        if (balanceFactor == -2) {
+            if (getBalanceFactor(node.right) > 0) {
+                node.right = rotateRight(node.right);
+            }
+            return rotateLeft(node);
+        }
+
+        return node;
     }
 
     private int height(Node node) {
@@ -138,29 +154,8 @@ class TreeFind<T extends Comparable<T>> {
         node.height = Math.max(leftHeight, rightHeight) + 1;
     }
 
-    private int getDiff(Node node) {
+    private int getBalanceFactor(Node node) {
         return height(node.left) - height(node.right);
-    }
-
-    private Node balance(Node node) {
-        fixHeight(node);
-        int diff = getDiff(node);
-
-        if (diff == 2) {
-            if (getDiff(node.left) < 0) {
-                node.left = rotateLeft(node.left);
-            }
-            return rotateRight(node);
-        }
-
-        if (diff == -2) {
-            if (getDiff(node.right) > 0) {
-                node.right = rotateRight(node.right);
-            }
-            return rotateLeft(node);
-        }
-
-        return node;
     }
 
     private Node next(T key, Node node) {
@@ -169,7 +164,7 @@ class TreeFind<T extends Comparable<T>> {
 
         while (current != null) {
             int cmp = key.compareTo(current.key);
-            if (cmp <= 0) {
+            if (cmp < 0) {
                 successor = current;
                 current = current.left;
             } else {
