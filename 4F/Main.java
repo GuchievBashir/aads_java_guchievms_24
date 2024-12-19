@@ -51,10 +51,12 @@ class SegmentTree {
     private final int size;
     private final ArrayList<Integer>[] tree;
 
+    @SuppressWarnings("unchecked")
     public SegmentTree(int[] array) {
-        size = 1;
-        while (size < array.length) size <<= 1;
-        tree = new ArrayList[2 * size];
+        int computedSize = 1;
+        while (computedSize < array.length) computedSize <<= 1;
+        size = computedSize;
+        tree = (ArrayList<Integer>[]) new ArrayList[2 * size];
         for (int i = 0; i < 2 * size; i++) {
             tree[i] = new ArrayList<>();
         }
@@ -169,4 +171,3 @@ class SegmentTree {
         return left;
     }
 }
-
